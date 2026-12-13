@@ -487,46 +487,46 @@
         }
       }
     },
-    "docker.restarted %@" : {
+    "service.restarted %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restarted container %@"
+            "value" : "Restarted %@"
           }
         }
       }
     },
-    "docker.restarting %@" : {
+    "service.restarting %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restarting container %@ …"
+            "value" : "Restarting %@ …"
           }
         }
       }
     },
-    "docker.stopped %@" : {
+    "service.stopped %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stopped container %@"
+            "value" : "Stopped %@"
           }
         }
       }
     },
-    "docker.stopping %@" : {
+    "service.stopping %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stopping container %@ …"
+            "value" : "Stopping %@ …"
           }
         }
       }
@@ -1545,7 +1545,7 @@
         }
       }
     },
-    "popover.action.stopContainer" : {
+    "popover.action.stopService" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2032,13 +2032,13 @@
         }
       }
     },
-    "row.confirmStopContainer %@" : {
+    "row.confirmStopService %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click again to stop container %@"
+            "value" : "Click again to stop %@"
           }
         }
       }
@@ -2111,13 +2111,13 @@
         }
       }
     },
-    "row.stopContainer %@" : {
+    "row.stopService %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop container %@ (docker stop)"
+            "value" : "Stop %1$@ (%2$@)"
           }
         }
       }
@@ -2883,6 +2883,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updated %@"
+          }
+        }
+      }
+    },
+    "brew.cliMissing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew not found"
+          }
+        }
+      }
+    },
+    "brew.failed %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brew services failed: %@"
+          }
+        }
+      }
+    },
+    "brew.requiresRoot %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ runs as root. Stop it in Terminal: sudo brew services stop %1$@"
           }
         }
       }

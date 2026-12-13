@@ -16,6 +16,8 @@ public struct Enrichment: Codable, Hashable, Sendable {
     public var dockerImage: String?
     /// `com.docker.compose.project` label, when started via Compose.
     public var dockerComposeProject: String?
+    /// Formula name when the process is managed by `brew services`.
+    public var brewService: String?
 
     public init(
         framework: FrameworkHint? = nil,
@@ -28,7 +30,8 @@ public struct Enrichment: Codable, Hashable, Sendable {
         httpLatencyMs: Int? = nil,
         category: ProcessCategory? = nil,
         dockerImage: String? = nil,
-        dockerComposeProject: String? = nil
+        dockerComposeProject: String? = nil,
+        brewService: String? = nil
     ) {
         self.framework = framework
         self.projectName = projectName
@@ -41,6 +44,7 @@ public struct Enrichment: Codable, Hashable, Sendable {
         self.category = category
         self.dockerImage = dockerImage
         self.dockerComposeProject = dockerComposeProject
+        self.brewService = brewService
     }
 
     /// Merge another enrichment into this one, preferring the other's
@@ -66,6 +70,22 @@ public struct Enrichment: Codable, Hashable, Sendable {
         if let v = other.category { category = v }
         if let v = other.dockerImage { dockerImage = v }
         if let v = other.dockerComposeProject { dockerComposeProject = v }
+        if let v = other.brewService { brewService = v }
+    }
+}
+
+extension Enrichment {
+    /// Name of the container or brew service that owns the port, if
+    /// it is managed by something better than a raw kill.
+    public var managedServiceName: String? {
+        dockerContainer ?? brewService
+    }
+
+    /// The command the stop action runs, shown in the row tooltip.
+    public var stopCommand: String? {
+        if dockerContainer != nil { return "docker stop" }
+        if brewService != nil { return "brew services stop" }
+        return nil
     }
 }
 

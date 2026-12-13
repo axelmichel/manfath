@@ -35,6 +35,10 @@ public struct EnrichmentCoordinator: Sendable {
                 framework: merged.framework
             )
         } else {
+            if let service = merged.brewService {
+                // `postgresql@16` says more than the data dir's name.
+                merged.projectName = service
+            }
             merged.category = CategoryClassifier.classify(
                 processName: port.processName,
                 executablePath: merged.commandPath,

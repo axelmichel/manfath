@@ -241,6 +241,21 @@ The row's stop action calls `PortStore.stop(_:)`: `docker stop <name>` for
 containers (killing the forwarder would take down every container), SIGTERM
 otherwise. Container rows also get a restart pill (`docker restart`).
 
+### Homebrew services (`HomebrewProvider` + `HomebrewServices`)
+
+Only for executables inside a Homebrew prefix (`/opt/homebrew/`,
+`/usr/local/Cellar/`, `/usr/local/opt/`), `HomebrewProvider` asks
+`HomebrewServices` for `brew services info --all --json` (cached ~5 s,
+`HOMEBREW_NO_AUTO_UPDATE=1`) and matches the port's PID — or one of up to
+four ancestors, for wrappers like `mysqld_safe` — against each running
+service's PID. A hit sets `Enrichment.brewService`; the coordinator then
+uses the formula name (`postgresql@16`) as `projectName`.
+
+`PortStore.stop(_:)` / `restart(_:)` route such rows to
+`brew services stop|restart <formula>`. Root-owned services
+(`sudo brew services`) are refused with a hint instead of prompting for
+sudo (§9).
+
 ---
 
 ## 7. Store layer

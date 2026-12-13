@@ -14,8 +14,13 @@ final class Subprocess: @unchecked Sendable {
         case readFailed(Int32)
     }
 
-    static func run(path: String, arguments: [String], timeout: TimeInterval = 2) async throws -> Output {
-        let command = Subprocess(path: path, arguments: arguments, timeout: timeout)
+    static func run(
+        path: String,
+        arguments: [String],
+        timeout: TimeInterval = 2,
+        environment: [String: String]? = nil
+    ) async throws -> Output {
+        let command = Subprocess(path: path, arguments: arguments, timeout: timeout, environment: environment)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { command.start($0) }
         } onCancel: {
@@ -34,9 +39,14 @@ final class Subprocess: @unchecked Sendable {
     private var stderr: String?
     private var channels: [DispatchIO] = []
 
-    private init(path: String, arguments: [String], timeout: TimeInterval) {
+    /// `environment` is merged over the app's own environment.
+    private init(path: String, arguments: [String], timeout: TimeInterval, environment: [String: String]?) {
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = arguments
+        if let environment {
+            process.environment = ProcessInfo.processInfo.environment
+                .merging(environment) { _, new in new }
+        }
         self.timeout = timeout
     }
 

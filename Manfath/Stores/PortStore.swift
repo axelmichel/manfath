@@ -26,6 +26,7 @@ public final class PortStore {
     public let processController: ProcessController
     public let enrichmentCoordinator: EnrichmentCoordinator?
     public let docker: DockerService
+    public let homebrew: HomebrewServices
 
     /// Transient banner shown briefly at the top of the popover.
     /// Cleared automatically after a few seconds.
@@ -45,13 +46,15 @@ public final class PortStore {
         settings: SettingsStore,
         processController: ProcessController = ProcessController(),
         enrichmentCoordinator: EnrichmentCoordinator? = nil,
-        docker: DockerService = DockerService()
+        docker: DockerService = DockerService(),
+        homebrew: HomebrewServices = HomebrewServices()
     ) {
         self.scanner = scanner
         self.settings = settings
         self.processController = processController
         self.enrichmentCoordinator = enrichmentCoordinator
         self.docker = docker
+        self.homebrew = homebrew
     }
 
     /// Start the scan loop and subscribe to snapshots. Idempotent.
@@ -205,36 +208,42 @@ public final class PortStore {
         return false
     }
 
-    /// The row's stop action. Container ports get `docker stop`, because
-    /// killing the port forwarder (com.docker.backend, OrbStack, …)
-    /// would take down every container at once — or the whole engine.
+    /// The row's stop action, routed to whoever owns the process:
+    /// - containers → `docker stop` (killing the port forwarder —
+    ///   com.docker.backend, OrbStack, … — would take down every
+    ///   container at once, or the whole engine);
+    /// - `brew services` → `brew services stop` (a plain kill may be
+    ///   respawned by launchd);
+    /// - everything else → SIGTERM.
     @discardableResult
     public func stop(_ port: PortInfo) async -> Bool {
         if let container = port.enrichment?.dockerContainer {
-            return await perform(.stop, container: container)
+            return await performDocker(.stop, container: container)
+        }
+        if let service = port.enrichment?.brewService {
+            return await performBrew(.stop, service: service)
         }
         return await kill(pid: port.pid)
     }
 
+    /// Only managed services can be restarted; a plain process has no
+    /// known way back (yet).
     @discardableResult
-    public func restartContainer(_ port: PortInfo) async -> Bool {
-        guard let container = port.enrichment?.dockerContainer else { return false }
-        return await perform(.restart, container: container)
+    public func restart(_ port: PortInfo) async -> Bool {
+        if let container = port.enrichment?.dockerContainer {
+            return await performDocker(.restart, container: container)
+        }
+        if let service = port.enrichment?.brewService {
+            return await performBrew(.restart, service: service)
+        }
+        return false
     }
 
-    private func perform(_ action: DockerAction, container: String) async -> Bool {
-        switch action {
-        case .stop:    flashBanner(String(localized: "docker.stopping \(container)"), kind: .info)
-        case .restart: flashBanner(String(localized: "docker.restarting \(container)"), kind: .info)
-        case .start:   break
-        }
+    private func performDocker(_ action: DockerAction, container: String) async -> Bool {
+        announce(starting: action == .restart ? .restart : .stop, name: container)
         switch await docker.perform(action, container: container) {
         case .ok:
-            switch action {
-            case .stop:    flashBanner(String(localized: "docker.stopped \(container)"), kind: .success)
-            case .restart: flashBanner(String(localized: "docker.restarted \(container)"), kind: .success)
-            case .start:   break
-            }
+            announce(finished: action == .restart ? .restart : .stop, name: container)
             return true
         case .cliMissing:
             showError(String(localized: "docker.cliMissing"))
@@ -242,6 +251,38 @@ public final class PortStore {
             showError(String(localized: "docker.failed \(msg)"))
         }
         return false
+    }
+
+    private func performBrew(_ action: BrewAction, service: String) async -> Bool {
+        announce(starting: action == .restart ? .restart : .stop, name: service)
+        switch await homebrew.perform(action, service: service) {
+        case .ok:
+            announce(finished: action == .restart ? .restart : .stop, name: service)
+            return true
+        case .cliMissing:
+            showError(String(localized: "brew.cliMissing"))
+        case .requiresRoot:
+            showError(String(localized: "brew.requiresRoot \(service)"))
+        case .failed(let msg):
+            showError(String(localized: "brew.failed \(msg)"))
+        }
+        return false
+    }
+
+    private enum ServiceVerb { case stop, restart }
+
+    private func announce(starting verb: ServiceVerb, name: String) {
+        switch verb {
+        case .stop:    flashBanner(String(localized: "service.stopping \(name)"), kind: .info)
+        case .restart: flashBanner(String(localized: "service.restarting \(name)"), kind: .info)
+        }
+    }
+
+    private func announce(finished verb: ServiceVerb, name: String) {
+        switch verb {
+        case .stop:    flashBanner(String(localized: "service.stopped \(name)"), kind: .success)
+        case .restart: flashBanner(String(localized: "service.restarted \(name)"), kind: .success)
+        }
     }
 
     private func showError(_ message: String) {

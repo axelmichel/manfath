@@ -15,17 +15,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settings = SettingsStore()
         let processController = ProcessController()
         let docker = DockerService()
+        let homebrew = HomebrewServices()
         let enrichment = EnrichmentCoordinator(providers: [
             HTTPProbeProvider(),
             CwdProvider(processController: processController),
             DockerProvider(docker: docker),
+            HomebrewProvider(homebrew: homebrew),
         ])
         let store = PortStore(
             scanner: scanner,
             settings: settings,
             processController: processController,
             enrichmentCoordinator: enrichment,
-            docker: docker
+            docker: docker,
+            homebrew: homebrew
         )
         store.start()
 

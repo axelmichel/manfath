@@ -169,11 +169,11 @@ struct RootView: View {
         )
     }
 
-    /// Restart is only offered for container rows; a plain process has
-    /// no way to come back after a kill (yet).
+    /// Restart is only offered for managed rows (Docker, brew services);
+    /// a plain process has no way to come back after a kill (yet).
     private func restartAction(for port: PortInfo) -> (() -> Void)? {
-        guard port.enrichment?.dockerContainer != nil else { return nil }
-        return { Task { await store.restartContainer(port) } }
+        guard port.enrichment?.managedServiceName != nil else { return nil }
+        return { Task { await store.restart(port) } }
     }
 
     /// Auto-copy the public URL the moment a tunnel started from the
@@ -211,11 +211,11 @@ struct RootView: View {
             return
         }
         let pid = port.pid
-        let isContainer = port.enrichment?.dockerContainer != nil
+        let isManaged = port.enrichment?.managedServiceName != nil
         Task {
-            // Containers report their own progress/success banner.
+            // Managed services report their own progress/success banner.
             guard await store.stop(port) else { return }
-            if !isContainer {
+            if !isManaged {
                 store.flashBanner(
                     String(localized: "popover.killShortcut.killed \(Int(portNum)) \(Int(pid))"),
                     kind: .success

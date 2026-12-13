@@ -7,7 +7,7 @@ struct PortRow: View {
     let onOpen: () -> Void
     let onCopy: () -> Void
     let onKill: () -> Void
-    /// Non-nil only for container rows.
+    /// Non-nil only for managed rows (Docker, brew services).
     var onRestart: (() -> Void)? = nil
     let onRevealInFinder: () -> Void
     let onCopyString: (String) -> Void
@@ -220,16 +220,16 @@ struct PortRow: View {
         let labelExpanded = (isEnabled && showsKillLabel) || confirmingKill
         return Button(action: handleKillTap) {
             HStack(spacing: 4) {
-                Image(systemName: confirmingKill ? "exclamationmark.triangle.fill" : (containerName == nil ? "trash" : "stop.fill"))
+                Image(systemName: confirmingKill ? "exclamationmark.triangle.fill" : (managedName == nil ? "trash" : "stop.fill"))
                     .font(.system(size: 11, weight: .medium))
                     .frame(width: 12, height: 12)
 
                 if labelExpanded {
                     Text(confirmingKill
                          ? LocalizedStringKey("popover.action.confirm")
-                         : (containerName == nil
+                         : (managedName == nil
                             ? LocalizedStringKey("popover.action.kill")
-                            : LocalizedStringKey("popover.action.stopContainer")))
+                            : LocalizedStringKey("popover.action.stopService")))
                         .font(Theme.monoSize(11))
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
@@ -271,11 +271,12 @@ struct PortRow: View {
         .help(killHelp)
     }
 
-    private var containerName: String? { port.enrichment?.dockerContainer }
+    private var managedName: String? { port.enrichment?.managedServiceName }
 
     private var killHelp: LocalizedStringKey {
-        if let name = containerName {
-            return confirmingKill ? "row.confirmStopContainer \(name)" : "row.stopContainer \(name)"
+        if let name = managedName {
+            let command = port.enrichment?.stopCommand ?? ""
+            return confirmingKill ? "row.confirmStopService \(name)" : "row.stopService \(name) \(command)"
         }
         return confirmingKill ? "row.confirmKill \(Int(port.pid))" : "row.killPid \(Int(port.pid))"
     }
