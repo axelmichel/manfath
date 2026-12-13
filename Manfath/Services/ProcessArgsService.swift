@@ -36,6 +36,59 @@ public enum ProcessArgsService {
         return parse(buffer: buf, length: size)
     }
 
+    /// Environment of a running process (`KEY=value` strings), read from
+    /// the same kernel buffer as the arguments. Only works for processes
+    /// of the same user; empty otherwise.
+    public static func readEnvironment(pid: Int32) -> [String] {
+        var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+        var size = 0
+        guard sysctl(&mib, UInt32(mib.count), nil, &size, nil, 0) == 0, size > 4 else {
+            return []
+        }
+        var buf = [UInt8](repeating: 0, count: size)
+        guard sysctl(&mib, UInt32(mib.count), &buf, &size, nil, 0) == 0 else {
+            return []
+        }
+        return parseEnvironment(buffer: buf, length: size)
+    }
+
+    /// Skips argc, exec path, padding and the argv strings, then reads
+    /// `KEY=value` strings until the first empty string (the kernel's
+    /// terminator before the `apple[]` block).
+    static func parseEnvironment(buffer: [UInt8], length: Int) -> [String] {
+        let length = min(length, buffer.count)
+        guard length >= 4 else { return [] }
+        let argc = buffer.withUnsafeBytes { $0.load(fromByteOffset: 0, as: Int32.self) }
+        guard argc > 0 else { return [] }
+
+        var i = 4
+        while i < length, buffer[i] != 0 { i += 1 }   // exec path
+        while i < length, buffer[i] == 0 { i += 1 }   // padding
+
+        var seen: Int32 = 0                            // argv
+        while i < length, seen < argc {
+            if buffer[i] == 0 { seen += 1 }
+            i += 1
+        }
+
+        var env: [String] = []
+        var current: [UInt8] = []
+        while i < length {
+            let byte = buffer[i]
+            i += 1
+            if byte != 0 {
+                current.append(byte)
+                continue
+            }
+            if current.isEmpty { break }
+            if let s = String(bytes: current, encoding: .utf8), s.contains("=") {
+                env.append(s)
+            }
+            current.removeAll(keepingCapacity: true)
+        }
+        return env
+    }
+
     /// Pure parser, factored out so tests can drive it with synthetic
     /// fixtures (the real syscall isn't replayable in unit tests).
     static func parse(buffer: [UInt8], length: Int) -> Result? {

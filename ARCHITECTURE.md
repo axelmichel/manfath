@@ -258,6 +258,33 @@ sudo (§9).
 
 ---
 
+### Stopped services (`RecipeCapture` → `RecipeStore` → `ProcessLauncher`)
+
+`PortStore.stop(_:)` captures a `ServiceRecipe` *before* stopping, because
+argv and environment are gone afterwards:
+
+- containers → `.docker(container:)`, brew → `.brew(service:)`;
+- plain processes → `.process(command:workingDirectory:environment:)`.
+  `RecipeCapture` walks up to six parents and prefers a package/task
+  runner (`npm run dev`, `pnpm`, `yarn`, `bun`, `make`, …) over the
+  listening child, skipping `sh -c` wrappers and stopping at the user's
+  shell, a terminal or launchd. The runner is signalled together with the
+  listener. Environment comes from `KERN_PROCARGS2`, minus terminal/session
+  variables. If argv was rewritten at runtime (`next-server (v15)`), the
+  recipe is marked incomplete and the UI asks for an edit first.
+
+`RecipeStore` persists recipes in UserDefaults (max 40), dedupes by
+service, and prunes entries whose service is live again — except during
+a 15 s grace period after stopping, so a stale scan can't drop them.
+
+`PortStore.start(_:)` runs `docker start`, `brew services start`, or
+`ProcessLauncher`, which launches `/bin/zsh -c <command>` (`-lc` when no
+environment was captured) in the original cwd, detached, logging to
+`~/Library/Logs/Manfath/<name>-<port>.log`. A non-zero exit within 5 s
+puts the recipe back and shows an error.
+
+---
+
 ## 7. Store layer
 
 ### `PortStore` — the source of truth for UI

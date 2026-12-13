@@ -27,6 +27,9 @@ public final class PortStore {
     public let enrichmentCoordinator: EnrichmentCoordinator?
     public let docker: DockerService
     public let homebrew: HomebrewServices
+    public let recipes: RecipeStore
+    public let launcher: ProcessLauncher
+    @ObservationIgnored private let inspector: any ProcessInspecting
 
     /// Transient banner shown briefly at the top of the popover.
     /// Cleared automatically after a few seconds.
@@ -47,7 +50,10 @@ public final class PortStore {
         processController: ProcessController = ProcessController(),
         enrichmentCoordinator: EnrichmentCoordinator? = nil,
         docker: DockerService = DockerService(),
-        homebrew: HomebrewServices = HomebrewServices()
+        homebrew: HomebrewServices = HomebrewServices(),
+        recipes: RecipeStore? = nil,
+        launcher: ProcessLauncher = ProcessLauncher(),
+        inspector: any ProcessInspecting = LiveProcessInspector()
     ) {
         self.scanner = scanner
         self.settings = settings
@@ -55,6 +61,9 @@ public final class PortStore {
         self.enrichmentCoordinator = enrichmentCoordinator
         self.docker = docker
         self.homebrew = homebrew
+        self.recipes = recipes ?? RecipeStore()
+        self.launcher = launcher
+        self.inspector = inspector
     }
 
     /// Start the scan loop and subscribe to snapshots. Idempotent.
@@ -162,6 +171,7 @@ public final class PortStore {
         }
         portIndices = nextIndices
         if ports != merged { ports = merged }
+        pruneRecipes()
 
         guard let coordinator = enrichmentCoordinator else { return }
         for port in merged where port.enrichment == nil && enrichmentTasks[port.id] == nil {
@@ -179,6 +189,7 @@ public final class PortStore {
     func applyEnrichment(id: String, enrichment: Enrichment) {
         guard let index = portIndices[id], ports[index].enrichment != enrichment else { return }
         ports[index].enrichment = enrichment
+        pruneRecipes()
     }
 
     // MARK: - Row actions
@@ -215,15 +226,108 @@ public final class PortStore {
     /// - `brew services` → `brew services stop` (a plain kill may be
     ///   respawned by launchd);
     /// - everything else → SIGTERM.
+    ///
+    /// Before stopping, a `ServiceRecipe` is captured (argv and env are
+    /// gone afterwards) and kept in `recipes` so the service can be
+    /// started again from the Stopped section.
     @discardableResult
     public func stop(_ port: PortInfo) async -> Bool {
+        let capture = RecipeCapture.capture(port: port, inspector: inspector)
+        let ok: Bool
         if let container = port.enrichment?.dockerContainer {
-            return await performDocker(.stop, container: container)
+            ok = await performDocker(.stop, container: container)
+        } else if let service = port.enrichment?.brewService {
+            ok = await performBrew(.stop, service: service)
+        } else if capture.extraPIDs.isEmpty {
+            ok = await kill(pid: port.pid)
+        } else {
+            ok = await killTree(listener: port.pid, ancestors: capture.extraPIDs)
         }
-        if let service = port.enrichment?.brewService {
-            return await performBrew(.stop, service: service)
+        if ok { recipes.remember(capture.recipe) }
+        return ok
+    }
+
+    /// SIGTERM the runner (`npm run dev`, …) and the listener. Either may
+    /// already be gone once the other dies; that counts as success.
+    private func killTree(listener: Int32, ancestors: [Int32]) async -> Bool {
+        for pid in ancestors + [listener] {
+            switch await processController.kill(pid: pid) {
+            case .ok, .notFound:
+                continue
+            case .requiresPrivileges:
+                showError(String(localized: "kill.requiresPrivileges"))
+                return false
+            case .failed(let msg):
+                showError(String(localized: "kill.failed \(msg)"))
+                return false
+            }
         }
-        return await kill(pid: port.pid)
+        return true
+    }
+
+    // MARK: - Stopped services
+
+    public var filteredStopped: [ServiceRecipe] {
+        let all = recipes.stopped
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !query.isEmpty else { return all }
+        return all.filter { recipe in
+            recipe.name.lowercased().contains(query)
+                || recipe.commandDescription.lowercased().contains(query)
+                || (recipe.port.map { String($0) } ?? "").contains(query)
+        }
+    }
+
+    public func start(_ recipe: ServiceRecipe) async {
+        switch recipe.kind {
+        case .docker(let container):
+            if await performDocker(.start, container: container) { recipes.forget(recipe.id) }
+        case .brew(let service):
+            if await performBrew(.start, service: service) { recipes.forget(recipe.id) }
+        case .process(let command, let cwd, let env):
+            announce(starting: .start, name: recipe.name)
+            let result = await launcher.launch(
+                command: command,
+                workingDirectory: cwd,
+                environment: env,
+                logURL: ProcessLauncher.logURL(for: recipe)
+            ) { [weak self] status in
+                Task { @MainActor in self?.handleEarlyExit(recipe, status: status) }
+            }
+            switch result {
+            case .started:
+                recipes.forget(recipe.id)
+                announce(finished: .start, name: recipe.name)
+            case .failed(let msg):
+                showError(String(localized: "launch.failed \(msg)"))
+            }
+        }
+    }
+
+    public func forget(_ recipe: ServiceRecipe) {
+        recipes.forget(recipe.id)
+    }
+
+    public func updateCommand(of recipe: ServiceRecipe, to command: String) {
+        recipes.updateCommand(recipe.id, to: command)
+    }
+
+    /// The process died right after launch: put the recipe back so the
+    /// user can fix the command, and point at the log.
+    private func handleEarlyExit(_ recipe: ServiceRecipe, status: Int32) {
+        var again = recipe
+        again.stoppedAt = Date()
+        recipes.remember(again)
+        showError(String(localized: "service.exitedEarly \(recipe.name) \(Int(status))"))
+    }
+
+    private func pruneRecipes() {
+        guard !recipes.stopped.isEmpty else { return }
+        recipes.prune(
+            livePorts: Set(ports.map(\.port)),
+            liveContainers: Set(ports.compactMap { $0.enrichment?.dockerContainer }),
+            liveBrewServices: Set(ports.compactMap { $0.enrichment?.brewService })
+        )
     }
 
     /// Only managed services can be restarted; a plain process has no
@@ -240,10 +344,11 @@ public final class PortStore {
     }
 
     private func performDocker(_ action: DockerAction, container: String) async -> Bool {
-        announce(starting: action == .restart ? .restart : .stop, name: container)
+        let verb = ServiceVerb(rawValue: action.rawValue) ?? .stop
+        announce(starting: verb, name: container)
         switch await docker.perform(action, container: container) {
         case .ok:
-            announce(finished: action == .restart ? .restart : .stop, name: container)
+            announce(finished: verb, name: container)
             return true
         case .cliMissing:
             showError(String(localized: "docker.cliMissing"))
@@ -254,10 +359,11 @@ public final class PortStore {
     }
 
     private func performBrew(_ action: BrewAction, service: String) async -> Bool {
-        announce(starting: action == .restart ? .restart : .stop, name: service)
+        let verb = ServiceVerb(rawValue: action.rawValue) ?? .stop
+        announce(starting: verb, name: service)
         switch await homebrew.perform(action, service: service) {
         case .ok:
-            announce(finished: action == .restart ? .restart : .stop, name: service)
+            announce(finished: verb, name: service)
             return true
         case .cliMissing:
             showError(String(localized: "brew.cliMissing"))
@@ -269,11 +375,12 @@ public final class PortStore {
         return false
     }
 
-    private enum ServiceVerb { case stop, restart }
+    private enum ServiceVerb: String { case stop, start, restart }
 
     private func announce(starting verb: ServiceVerb, name: String) {
         switch verb {
         case .stop:    flashBanner(String(localized: "service.stopping \(name)"), kind: .info)
+        case .start:   flashBanner(String(localized: "service.starting \(name)"), kind: .info)
         case .restart: flashBanner(String(localized: "service.restarting \(name)"), kind: .info)
         }
     }
@@ -281,6 +388,7 @@ public final class PortStore {
     private func announce(finished verb: ServiceVerb, name: String) {
         switch verb {
         case .stop:    flashBanner(String(localized: "service.stopped \(name)"), kind: .success)
+        case .start:   flashBanner(String(localized: "service.started \(name)"), kind: .success)
         case .restart: flashBanner(String(localized: "service.restarted \(name)"), kind: .success)
         }
     }

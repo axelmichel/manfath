@@ -10,6 +10,8 @@ struct RootView: View {
     /// lifetime — collapsing a section won't undo on the next scan.
     @State private var collapsedSections: Set<String> = []
 
+    private static let stoppedSectionID = "stopped"
+
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -106,7 +108,8 @@ struct RootView: View {
     @ViewBuilder
     private var content: some View {
         let ports = store.filteredPorts
-        if ports.isEmpty {
+        let stopped = store.filteredStopped
+        if ports.isEmpty && stopped.isEmpty {
             EmptyStateView(hasSearch: !store.searchText.isEmpty)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
@@ -135,6 +138,17 @@ struct RootView: View {
                                     .padding(.leading, 14)
                             }
                         }
+                    }
+
+                    if !stopped.isEmpty {
+                        StoppedSectionView(
+                            recipes: stopped,
+                            isCollapsed: collapsedSections.contains(Self.stoppedSectionID),
+                            toggleCollapse: { toggle(Self.stoppedSectionID) },
+                            onStart: { recipe in Task { await store.start(recipe) } },
+                            onForget: { store.forget($0) },
+                            onSaveCommand: { store.updateCommand(of: $0, to: $1) }
+                        )
                     }
                 }
             }
@@ -169,8 +183,8 @@ struct RootView: View {
         )
     }
 
-    /// Restart is only offered for managed rows (Docker, brew services);
-    /// a plain process has no way to come back after a kill (yet).
+    /// The restart pill is only offered for managed rows (Docker, brew
+    /// services). Plain processes come back via the Stopped section.
     private func restartAction(for port: PortInfo) -> (() -> Void)? {
         guard port.enrichment?.managedServiceName != nil else { return nil }
         return { Task { await store.restart(port) } }
