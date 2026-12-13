@@ -3,7 +3,7 @@ import Foundation
 /// Short-lived commands owned by the app. Drain both pipes during execution
 /// so a full pipe never prevents the child from exiting.
 final class Subprocess: @unchecked Sendable {
-    struct Output {
+    struct Output: Sendable {
         let exitCode: Int32
         let stdout: String
         let stderr: String

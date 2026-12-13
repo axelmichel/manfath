@@ -14,15 +14,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let scanner = PortScanner(source: LsofPortSource())
         let settings = SettingsStore()
         let processController = ProcessController()
+        let docker = DockerService()
         let enrichment = EnrichmentCoordinator(providers: [
             HTTPProbeProvider(),
             CwdProvider(processController: processController),
+            DockerProvider(docker: docker),
         ])
         let store = PortStore(
             scanner: scanner,
             settings: settings,
             processController: processController,
-            enrichmentCoordinator: enrichment
+            enrichmentCoordinator: enrichment,
+            docker: docker
         )
         store.start()
 

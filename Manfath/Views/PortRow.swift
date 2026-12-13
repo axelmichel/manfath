@@ -7,6 +7,8 @@ struct PortRow: View {
     let onOpen: () -> Void
     let onCopy: () -> Void
     let onKill: () -> Void
+    /// Non-nil only for container rows.
+    var onRestart: (() -> Void)? = nil
     let onRevealInFinder: () -> Void
     let onCopyString: (String) -> Void
     let onTunnelMissing: () -> Void
@@ -114,6 +116,14 @@ struct PortRow: View {
                     accent: Theme.cyan,
                     action: tunnelTapped
                 )
+                if let onRestart {
+                    Pill(
+                        icon: "arrow.clockwise",
+                        title: "popover.action.restart",
+                        accent: Theme.cyan,
+                        action: onRestart
+                    )
+                }
                 killPill
             }
             .opacity(isEnabled && isHovering ? 1.0 : 0.35)
@@ -210,14 +220,16 @@ struct PortRow: View {
         let labelExpanded = (isEnabled && showsKillLabel) || confirmingKill
         return Button(action: handleKillTap) {
             HStack(spacing: 4) {
-                Image(systemName: confirmingKill ? "exclamationmark.triangle.fill" : "trash")
+                Image(systemName: confirmingKill ? "exclamationmark.triangle.fill" : (containerName == nil ? "trash" : "stop.fill"))
                     .font(.system(size: 11, weight: .medium))
                     .frame(width: 12, height: 12)
 
                 if labelExpanded {
                     Text(confirmingKill
                          ? LocalizedStringKey("popover.action.confirm")
-                         : LocalizedStringKey("popover.action.kill"))
+                         : (containerName == nil
+                            ? LocalizedStringKey("popover.action.kill")
+                            : LocalizedStringKey("popover.action.stopContainer")))
                         .font(Theme.monoSize(11))
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
@@ -256,7 +268,16 @@ struct PortRow: View {
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: showsKillLabel)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: confirmingKill)
-        .help(confirmingKill ? "row.confirmKill \(Int(port.pid))" : "row.killPid \(Int(port.pid))")
+        .help(killHelp)
+    }
+
+    private var containerName: String? { port.enrichment?.dockerContainer }
+
+    private var killHelp: LocalizedStringKey {
+        if let name = containerName {
+            return confirmingKill ? "row.confirmStopContainer \(name)" : "row.stopContainer \(name)"
+        }
+        return confirmingKill ? "row.confirmKill \(Int(port.pid))" : "row.killPid \(Int(port.pid))"
     }
 
     private var killTextColor: Color {

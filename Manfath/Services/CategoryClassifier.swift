@@ -132,4 +132,39 @@ public enum CategoryClassifier {
 
         return .unknown
     }
+
+    /// Image base names (registry, namespace, tag and digest stripped)
+    /// that indicate a database container. Matched by prefix so
+    /// `postgres`, `postgresql`, `redis-stack-server` all count.
+    static let databaseImagePrefixes: [String] = [
+        "postgres", "postgis", "pgvector", "timescaledb",
+        "mysql", "mariadb", "percona",
+        "redis", "valkey", "keydb",
+        "mongo",
+        "memcached",
+        "cassandra", "scylla",
+        "elasticsearch", "opensearch",
+        "influxdb", "etcd", "couchdb", "couchbase", "neo4j",
+        "rabbitmq", "clickhouse",
+        "qdrant", "meilisearch", "typesense", "chroma", "weaviate",
+        "mssql", "cockroach", "surrealdb",
+    ]
+
+    /// Category for a port published by a container. Never `.appHelper`
+    /// or `.system` — a container is always something the developer
+    /// started on purpose.
+    public static func classifyContainer(image: String?, framework: FrameworkHint?) -> ProcessCategory {
+        if let hint = framework, hint != .unknown {
+            return .devServer
+        }
+        guard let image, !image.isEmpty else { return .unknown }
+        var base = image.split(separator: "/").last.map(String.init) ?? image
+        if let at = base.firstIndex(of: "@") { base = String(base[..<at]) }
+        if let colon = base.firstIndex(of: ":") { base = String(base[..<colon]) }
+        let lower = base.lowercased()
+        if databaseImagePrefixes.contains(where: { lower.hasPrefix($0) }) {
+            return .database
+        }
+        return .unknown
+    }
 }

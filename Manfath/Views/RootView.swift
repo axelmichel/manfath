@@ -155,8 +155,9 @@ struct RootView: View {
             onOpen: { store.openInBrowser(port: port.port) },
             onCopy: { store.copyAddress(port: port.port) },
             onKill: {
-                Task { await store.kill(pid: port.pid) }
+                Task { await store.stop(port) }
             },
+            onRestart: restartAction(for: port),
             onRevealInFinder: {
                 if let cwd = port.enrichment?.workingDirectory {
                     BrowserService.revealInFinder(path: cwd)
@@ -166,6 +167,13 @@ struct RootView: View {
             onTunnelMissing: handleTunnelMissing,
             onTunnelReady: handleTunnelReady
         )
+    }
+
+    /// Restart is only offered for container rows; a plain process has
+    /// no way to come back after a kill (yet).
+    private func restartAction(for port: PortInfo) -> (() -> Void)? {
+        guard port.enrichment?.dockerContainer != nil else { return nil }
+        return { Task { await store.restartContainer(port) } }
     }
 
     /// Auto-copy the public URL the moment a tunnel started from the
@@ -203,12 +211,16 @@ struct RootView: View {
             return
         }
         let pid = port.pid
+        let isContainer = port.enrichment?.dockerContainer != nil
         Task {
-            await store.kill(pid: pid)
-            store.flashBanner(
-                String(localized: "popover.killShortcut.killed \(Int(portNum)) \(Int(pid))"),
-                kind: .success
-            )
+            // Containers report their own progress/success banner.
+            guard await store.stop(port) else { return }
+            if !isContainer {
+                store.flashBanner(
+                    String(localized: "popover.killShortcut.killed \(Int(portNum)) \(Int(pid))"),
+                    kind: .success
+                )
+            }
             store.searchText = ""
         }
     }

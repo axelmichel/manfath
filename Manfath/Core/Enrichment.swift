@@ -12,6 +12,10 @@ public struct Enrichment: Codable, Hashable, Sendable {
     public var httpStatus: Int?
     public var httpLatencyMs: Int?
     public var category: ProcessCategory?
+    /// Image of the container publishing this port, e.g. `postgres:16`.
+    public var dockerImage: String?
+    /// `com.docker.compose.project` label, when started via Compose.
+    public var dockerComposeProject: String?
 
     public init(
         framework: FrameworkHint? = nil,
@@ -22,7 +26,9 @@ public struct Enrichment: Codable, Hashable, Sendable {
         dockerContainer: String? = nil,
         httpStatus: Int? = nil,
         httpLatencyMs: Int? = nil,
-        category: ProcessCategory? = nil
+        category: ProcessCategory? = nil,
+        dockerImage: String? = nil,
+        dockerComposeProject: String? = nil
     ) {
         self.framework = framework
         self.projectName = projectName
@@ -33,6 +39,8 @@ public struct Enrichment: Codable, Hashable, Sendable {
         self.httpStatus = httpStatus
         self.httpLatencyMs = httpLatencyMs
         self.category = category
+        self.dockerImage = dockerImage
+        self.dockerComposeProject = dockerComposeProject
     }
 
     /// Merge another enrichment into this one, preferring the other's
@@ -56,6 +64,8 @@ public struct Enrichment: Codable, Hashable, Sendable {
         if let v = other.httpStatus { httpStatus = v }
         if let v = other.httpLatencyMs { httpLatencyMs = v }
         if let v = other.category { category = v }
+        if let v = other.dockerImage { dockerImage = v }
+        if let v = other.dockerComposeProject { dockerComposeProject = v }
     }
 }
 

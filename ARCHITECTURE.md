@@ -223,6 +223,26 @@ Spring, Rust (Rocket/Actix), Go stdlib, generic. `.unknown` is fine.
 
 ---
 
+### Docker containers (`DockerProvider` + `DockerService`)
+
+Container ports are owned by a forwarder process (`com.docker.backend`,
+OrbStack, `limactl` for Colima, `gvproxy` for Podman). For those rows only,
+`DockerProvider` asks `DockerService` which running container publishes the
+host port (`docker ps --format '{{json .}}'`, cached ~2 s and shared across
+concurrent callers, so one call per scan). The CLI is found by probing
+absolute paths, never the shell PATH.
+
+`EnrichmentCoordinator` then sets `projectName` to the container name and
+classifies via `CategoryClassifier.classifyContainer(image:framework:)`, so a
+`postgres:16` container lands in *Databases* instead of the hidden
+app-helper bucket.
+
+The row's stop action calls `PortStore.stop(_:)`: `docker stop <name>` for
+containers (killing the forwarder would take down every container), SIGTERM
+otherwise. Container rows also get a restart pill (`docker restart`).
+
+---
+
 ## 7. Store layer
 
 ### `PortStore` — the source of truth for UI

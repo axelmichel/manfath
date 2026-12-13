@@ -24,11 +24,23 @@ public struct EnrichmentCoordinator: Sendable {
         // Once every provider has reported, we know enough to bucket
         // the port into a category. Doing it here (rather than in a
         // provider) keeps the decision in one place.
-        merged.category = CategoryClassifier.classify(
-            processName: port.processName,
-            executablePath: merged.commandPath,
-            framework: merged.framework
-        )
+        if let container = merged.dockerContainer {
+            // The process is only Docker's port forwarder; what the user
+            // cares about is the container. Override the cwd provider's
+            // guess ("Docker" from the .app bundle) deterministically
+            // here rather than relying on provider completion order.
+            merged.projectName = container
+            merged.category = CategoryClassifier.classifyContainer(
+                image: merged.dockerImage,
+                framework: merged.framework
+            )
+        } else {
+            merged.category = CategoryClassifier.classify(
+                processName: port.processName,
+                executablePath: merged.commandPath,
+                framework: merged.framework
+            )
+        }
         return merged
     }
 }

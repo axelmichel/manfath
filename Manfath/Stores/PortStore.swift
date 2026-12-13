@@ -25,6 +25,7 @@ public final class PortStore {
     public let settings: SettingsStore
     public let processController: ProcessController
     public let enrichmentCoordinator: EnrichmentCoordinator?
+    public let docker: DockerService
 
     /// Transient banner shown briefly at the top of the popover.
     /// Cleared automatically after a few seconds.
@@ -43,12 +44,14 @@ public final class PortStore {
         scanner: PortScanner,
         settings: SettingsStore,
         processController: ProcessController = ProcessController(),
-        enrichmentCoordinator: EnrichmentCoordinator? = nil
+        enrichmentCoordinator: EnrichmentCoordinator? = nil,
+        docker: DockerService = DockerService()
     ) {
         self.scanner = scanner
         self.settings = settings
         self.processController = processController
         self.enrichmentCoordinator = enrichmentCoordinator
+        self.docker = docker
     }
 
     /// Start the scan loop and subscribe to snapshots. Idempotent.
@@ -185,12 +188,13 @@ public final class PortStore {
         PasteboardService.copy("localhost:\(port)")
     }
 
-    public func kill(pid: Int32) async {
+    @discardableResult
+    public func kill(pid: Int32) async -> Bool {
         let result = await processController.kill(pid: pid)
         switch result {
         case .ok:
             // Next scan will drop the row; no UI feedback needed here.
-            break
+            return true
         case .requiresPrivileges:
             showError(String(localized: "kill.requiresPrivileges"))
         case .notFound:
@@ -198,6 +202,46 @@ public final class PortStore {
         case .failed(let msg):
             showError(String(localized: "kill.failed \(msg)"))
         }
+        return false
+    }
+
+    /// The row's stop action. Container ports get `docker stop`, because
+    /// killing the port forwarder (com.docker.backend, OrbStack, …)
+    /// would take down every container at once — or the whole engine.
+    @discardableResult
+    public func stop(_ port: PortInfo) async -> Bool {
+        if let container = port.enrichment?.dockerContainer {
+            return await perform(.stop, container: container)
+        }
+        return await kill(pid: port.pid)
+    }
+
+    @discardableResult
+    public func restartContainer(_ port: PortInfo) async -> Bool {
+        guard let container = port.enrichment?.dockerContainer else { return false }
+        return await perform(.restart, container: container)
+    }
+
+    private func perform(_ action: DockerAction, container: String) async -> Bool {
+        switch action {
+        case .stop:    flashBanner(String(localized: "docker.stopping \(container)"), kind: .info)
+        case .restart: flashBanner(String(localized: "docker.restarting \(container)"), kind: .info)
+        case .start:   break
+        }
+        switch await docker.perform(action, container: container) {
+        case .ok:
+            switch action {
+            case .stop:    flashBanner(String(localized: "docker.stopped \(container)"), kind: .success)
+            case .restart: flashBanner(String(localized: "docker.restarted \(container)"), kind: .success)
+            case .start:   break
+            }
+            return true
+        case .cliMissing:
+            showError(String(localized: "docker.cliMissing"))
+        case .failed(let msg):
+            showError(String(localized: "docker.failed \(msg)"))
+        }
+        return false
     }
 
     private func showError(_ message: String) {

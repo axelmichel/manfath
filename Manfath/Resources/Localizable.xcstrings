@@ -91,13 +91,6 @@
         }
       }
     },
-    "about.updateNote" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Updates ship via Homebrew. Run `brew upgrade --cask manfath` to get the latest." } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التحديثات تُوزَّع عبر Homebrew. شغّل `brew upgrade --cask manfath` للحصول على آخر إصدار." } }
-      }
-    },
     "about.checkForUpdates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -111,6 +104,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check for Updates…"
+          }
+        }
+      }
+    },
+    "about.updateNote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحديثات تُوزَّع عبر Homebrew. شغّل `brew upgrade --cask manfath` للحصول على آخر إصدار."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates ship via Homebrew. Run `brew upgrade --cask manfath` to get the latest."
           }
         }
       }
@@ -455,6 +465,72 @@
         }
       }
     },
+    "docker.cliMissing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Docker CLI not found"
+          }
+        }
+      }
+    },
+    "docker.failed %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Docker command failed: %@"
+          }
+        }
+      }
+    },
+    "docker.restarted %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restarted container %@"
+          }
+        }
+      }
+    },
+    "docker.restarting %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restarting container %@ …"
+          }
+        }
+      }
+    },
+    "docker.stopped %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped container %@"
+          }
+        }
+      }
+    },
+    "docker.stopping %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping container %@ …"
+          }
+        }
+      }
+    },
     "e.g. rapportd" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -574,6 +650,23 @@
         }
       }
     },
+    "filters.editGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة التسمية أو تعديل المنافذ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename or edit ports"
+          }
+        }
+      }
+    },
     "filters.groupNamePlaceholder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -621,6 +714,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3000, 5173, 8000-8999"
+          }
+        }
+      }
+    },
+    "filters.moveDown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحريك للأسفل"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move down"
+          }
+        }
+      }
+    },
+    "filters.moveUp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحريك للأعلى"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move up"
           }
         }
       }
@@ -693,6 +820,23 @@
         }
       }
     },
+    "filters.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
     "filters.showOnlyRealServers" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -725,181 +869,6 @@
             "value" : "Hide macOS app helpers (Adobe, Slack, Notion…) and background system services."
           }
         }
-      }
-    },
-    "filters.editGroup" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rename or edit ports" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إعادة التسمية أو تعديل المنافذ" } }
-      }
-    },
-    "filters.moveDown" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move down" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحريك للأسفل" } }
-      }
-    },
-    "filters.moveUp" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move up" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحريك للأعلى" } }
-      }
-    },
-    "filters.save" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حفظ" } }
-      }
-    },
-    "tunnel.readyCopied %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tunnel ready — %@ copied to clipboard" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "النفق جاهز — تم نسخ %@ إلى الحافظة" } }
-      }
-    },
-    "tunnel.open" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فتح" } }
-      }
-    },
-    "tunnel.copyUrl" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy URL" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نسخ الرابط" } }
-      }
-    },
-    "tunnel.share" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مشاركة" } }
-      }
-    },
-    "tunnel.ngrokAuth.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Set up ngrok" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إعداد ngrok" } }
-      }
-    },
-    "tunnel.ngrokAuth.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "ngrok needs an authtoken once. Open the dashboard, copy your token, and paste it below." } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يحتاج ngrok إلى رمز مصادقة لمرّة واحدة. افتح اللوحة، انسخ الرمز، والصقه أدناه." } }
-      }
-    },
-    "tunnel.ngrokAuth.openDashboard" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open ngrok dashboard" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فتح لوحة ngrok" } }
-      }
-    },
-    "tunnel.ngrokAuth.placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste authtoken here" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ألصق رمز المصادقة هنا" } }
-      }
-    },
-    "tunnel.ngrokAuth.save" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save & retry" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حفظ وإعادة المحاولة" } }
-      }
-    },
-    "tunnel.cloudflaredNotInstalled" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "cloudflared not installed" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "cloudflared غير مثبّت" } }
-      }
-    },
-    "tunnel.ngrokNotInstalled" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "ngrok not installed" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ngrok غير مثبّت" } }
-      }
-    },
-    "tunnel.startCloudflare" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Cloudflare Tunnel" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بدء نفق Cloudflare" } }
-      }
-    },
-    "tunnel.startNgrok" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start ngrok tunnel" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بدء نفق ngrok" } }
-      }
-    },
-    "tunnelProvider.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tunnel provider" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مزوّد النفق" } }
-      }
-    },
-    "tunnelProvider.help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Which service runs when you click the tunnel pill. Auto picks whichever is installed (Cloudflare first)." } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المزوّد الذي يعمل عند الضغط على زر النفق. يختار الوضع التلقائي المثبَّت (Cloudflare أولاً)." } }
-      }
-    },
-    "tunnelProvider.auto" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Auto (first installed)" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تلقائي (أول مثبّت)" } }
-      }
-    },
-    "popover.killShortcut.noMatch %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No live process on port %lld" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد عملية نشطة على المنفذ %lld" } }
-      }
-    },
-    "popover.killShortcut.killed %lld %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Killed PID %2$lld on port %1$lld" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تم إنهاء PID %2$lld على المنفذ %1$lld" } }
-      }
-    },
-    "popover.refreshNow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Refresh now (⌘R)" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحديث الآن (⌘R)" } }
-      }
-    },
-    "popover.pinMenu.help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pin or unpin a preset group" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تثبيت أو إلغاء تثبيت مجموعة جاهزة" } }
-      }
-    },
-    "popover.pinMenu.section" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pin a preset group" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تثبيت مجموعة جاهزة" } }
       }
     },
     "filters.suggested.subtitle" : {
@@ -1548,6 +1517,17 @@
         }
       }
     },
+    "popover.action.restart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "restart"
+          }
+        }
+      }
+    },
     "popover.action.stop" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1557,6 +1537,17 @@
             "value" : "إيقاف"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stop"
+          }
+        }
+      }
+    },
+    "popover.action.stopContainer" : {
+      "extractionState" : "manual",
+      "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1697,6 +1688,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listening on localhost"
+          }
+        }
+      }
+    },
+    "popover.killShortcut.killed %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إنهاء PID %2$lld على المنفذ %1$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Killed PID %2$lld on port %1$lld"
+          }
+        }
+      }
+    },
+    "popover.killShortcut.noMatch %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد عملية نشطة على المنفذ %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No live process on port %lld"
+          }
+        }
+      }
+    },
+    "popover.pinMenu.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تثبيت أو إلغاء تثبيت مجموعة جاهزة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin or unpin a preset group"
+          }
+        }
+      }
+    },
+    "popover.pinMenu.section" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تثبيت مجموعة جاهزة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin a preset group"
+          }
+        }
+      }
+    },
+    "popover.refreshNow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحديث الآن (⌘R)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh now (⌘R)"
           }
         }
       }
@@ -1956,6 +2032,17 @@
         }
       }
     },
+    "row.confirmStopContainer %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click again to stop container %@"
+          }
+        }
+      }
+    },
     "row.copyLocalhost %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2020,6 +2107,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open localhost:%lld"
+          }
+        }
+      }
+    },
+    "row.stopContainer %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop container %@ (docker stop)"
           }
         }
       }
@@ -2280,6 +2378,7 @@
       }
     },
     "settings.window.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2465,11 +2564,38 @@
         }
       }
     },
-    "tunnel.installHintCopied %@" : {
+    "tunnel.cloudflaredNotInstalled" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ not installed — install command copied" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%@ غير مثبّت — تم نسخ أمر التثبيت" } }
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cloudflared غير مثبّت"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cloudflared not installed"
+          }
+        }
+      }
+    },
+    "tunnel.copyUrl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ الرابط"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy URL"
+          }
+        }
       }
     },
     "tunnel.installHintCopied" : {
@@ -2485,6 +2611,261 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cloudflared not installed — install command copied"
+          }
+        }
+      }
+    },
+    "tunnel.installHintCopied %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ غير مثبّت — تم نسخ أمر التثبيت"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ not installed — install command copied"
+          }
+        }
+      }
+    },
+    "tunnel.ngrokAuth.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج ngrok إلى رمز مصادقة لمرّة واحدة. افتح اللوحة، انسخ الرمز، والصقه أدناه."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ngrok needs an authtoken once. Open the dashboard, copy your token, and paste it below."
+          }
+        }
+      }
+    },
+    "tunnel.ngrokAuth.openDashboard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح لوحة ngrok"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open ngrok dashboard"
+          }
+        }
+      }
+    },
+    "tunnel.ngrokAuth.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ألصق رمز المصادقة هنا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste authtoken here"
+          }
+        }
+      }
+    },
+    "tunnel.ngrokAuth.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ وإعادة المحاولة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save & retry"
+          }
+        }
+      }
+    },
+    "tunnel.ngrokAuth.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد ngrok"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up ngrok"
+          }
+        }
+      }
+    },
+    "tunnel.ngrokNotInstalled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ngrok غير مثبّت"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ngrok not installed"
+          }
+        }
+      }
+    },
+    "tunnel.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "tunnel.readyCopied %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النفق جاهز — تم نسخ %@ إلى الحافظة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel ready — %@ copied to clipboard"
+          }
+        }
+      }
+    },
+    "tunnel.share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشاركة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
+    "tunnel.startCloudflare" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدء نفق Cloudflare"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Cloudflare Tunnel"
+          }
+        }
+      }
+    },
+    "tunnel.startNgrok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدء نفق ngrok"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start ngrok tunnel"
+          }
+        }
+      }
+    },
+    "tunnelProvider.auto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي (أول مثبّت)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto (first installed)"
+          }
+        }
+      }
+    },
+    "tunnelProvider.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزوّد الذي يعمل عند الضغط على زر النفق. يختار الوضع التلقائي المثبَّت (Cloudflare أولاً)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which service runs when you click the tunnel pill. Auto picks whichever is installed (Cloudflare first)."
+          }
+        }
+      }
+    },
+    "tunnelProvider.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مزوّد النفق"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel provider"
           }
         }
       }
